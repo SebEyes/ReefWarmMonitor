@@ -46,7 +46,7 @@ source("code/code_dependencies/06-Data_addition_tracking.R")
 
 
 # Define UI for application
-app_version <- "2.5"
+app_version <- "2.6"
 
 ui <- fluidPage(
   theme = custom_theme,

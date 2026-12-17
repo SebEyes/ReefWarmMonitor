@@ -1,90 +1,86 @@
-# Mayotte Reef Temp Monitor
+﻿# Mayotte Reef Temp Monitor
 
-**Mayotte Reef Temp Monitor** est une application web interactive construite avec [Shiny pour R](https://shiny.rstudio.com/). Elle est conçue pour visualiser les données environnementales de températures et de profondeur de sondes autour dans le lagon de l'île de Mayotte dans l'Océan indien.
+**Mayotte Reef Temp Monitor** est une application web interactive développée avec [Shiny pour R](https://shiny.rstudio.com/). Elle permet de visualiser et d'explorer des mesures de température et de profondeur collectées par des sondes dans le lagon de Mayotte (océan Indien).
 
-## Accessibilité
-La version actuelle de l'application web est disponible en ligne à l'adresse [Mayotte Reef Temp Monitor](https://sebeyes.shinyapps.io/MayotteReefTempMonitor_V2-2).
+## Accès en ligne
 
----
+Une version déployée de l'application est disponible ici : [Mayotte Reef Temp Monitor](https://sebeyes.shinyapps.io/MayotteReefTempMonitor_V2-6).
 
-## Structure du projet
+## Fonctionnalités
 
-Le projet est organisé en plusieurs dossiers et fichiers, chacun ayant un rôle bien défini dans le développement et la maintenance de l'application.
+- **Visualisation interactive des séries temporelles**
+  - Sélection d'une station (ou de toutes les stations).
+  - Filtrage par plage de dates.
+  - Agrégation temporelle : quotidienne, mensuelle ou annuelle.
+  - Affichage de la température ou de la profondeur, avec valeurs min/moyenne/max.
+- **Analyse temporelle**
+  - Graphique d'autocorrélation (ACF) pour la variable sélectionnée.
+- **Export des données**
+  - Aperçu et téléchargement des données filtrées au format CSV.
+- **Import de nouvelles données**
+  - Chargement d'un fichier CSV avec choix du séparateur, du format décimal et des colonnes (temps, température, profondeur).
+  - Prise en charge des profondeurs saisies en bar (conversion en mètres).
+  - Contrôles de cohérence et détection de valeurs aberrantes avant validation.
+  - Ajout des données dans la base HDF5 de l'application.
+- **Suivi des imports**
+  - Historique des ajouts (`data/historic.csv`).
+  - Téléchargement d'une sauvegarde de la base HDF5.
+  - Suppression du dernier ajout enregistré.
 
-### 1. `code/`
-Ce dossier contient les scripts R nécessaires pour modulariser la logique de l'application. Il est divisé en sous-dossiers pour une meilleure organisation :
-- **`code_dependencies/`** : Fichiers sources utilisés par l'application principale pour encapsuler des fonctions réutilisables.
-  - `00-read-write_HDF5.R` : Gère la lecture et l'écriture de fichiers au format HDF5, probablement pour manipuler de grandes quantités de données.
-  - `01-temporal_selection.R` : Implémente des fonctionnalités pour filtrer les données selon des plages temporelles spécifiques.
-  - `02-graph_display.R` : Contient les fonctions nécessaires pour générer et afficher des graphiques de série temporelle.
-  - `03-ACF_plot.R` : Génère des graphes d'auto-corrélation (ACF) pour l'analyse statistique des données.
-  - `04-ui.R` : Définit les éléments de l'interface utilisateur de l'application Shiny.
-  - `05-new_data_file_cleaning.R` : Fournit des outils pour nettoyer et formater les fichiers de données brutes avant leur utilisation.
+## Structure du dépôt
 
----
+- `app.R` : point d'entrée de l'application Shiny (UI + serveur).
+- `code/code_dependencies/` : modules R utilisés par l'application.
+  - `00-read-write_HDF5.R` : lecture/écriture/suppression de données dans le fichier HDF5.
+  - `01-temporal_selection.R` : filtrage temporel et agrégation des données.
+  - `02-graph_display.R` : graphiques de séries temporelles et aperçu des nouvelles données.
+  - `03-ACF_plot.R` : calcul et affichage de l'autocorrélation.
+  - `04-ui.R` : éléments d'interface et thème personnalisé.
+  - `05-new_data_file_cleaning.R` : nettoyage, mise en forme et contrôles des fichiers importés.
+  - `06-Data_addition_tracking.R` : traçabilité des ajouts de données.
+  - `ACF_plot.R` : script ACF complémentaire présent dans le dépôt.
+- `data/` : données utilisées par l'application.
+  - `data_station.h5` : base de données principale (HDF5).
+  - `data_station - save.h5` : copie de sauvegarde.
+  - `historic.csv` : historique des imports.
+- `docs/` : documentation.
+  - `UX_explication.pptx` : support de présentation de l'expérience utilisateur.
+- `www/` : ressources statiques (CSS, logos/images).
+- `readme.md` : documentation du projet.
+- `ReefWarmMonitor.Rproj` : fichier projet RStudio.
+- `.gitignore` : fichiers exclus du suivi Git.
 
-### 2. `data/`
-Ce dossier contient les données utilisées par l'application :
-- **`data_station.h5` et `data_station-save.h5`** : Fichiers HDF5 contenant la base de données de l'application ainsi qu'une sauvegarde publiée au 29 Novembre 2024.
+## Exécution en local
 
----
+### Prérequis
 
-### 3. `docs/`
-Ce dossier stocke la documentation et les éléments visuels pour la communication ou la présentation :
-- **`Logo/`** : Contient divers fichiers de logos en formats PNG et PSD, utilisés pour l'interface ou la documentation.
-- **`UX_explication.pptx`** : Présentation PowerPoint expliquant l'expérience utilisateur.
+- [R](https://cran.r-project.org/)
+- [RStudio](https://posit.co/download/rstudio-desktop/) (recommandé)
 
----
+Installer les packages R nécessaires :
 
-### 4. `www/`
-Ce dossier contient les fichiers statiques nécessaires à l'application web, comme des feuilles de style et des ressources visuelles :
-- `app.css` : Feuille de style personnalisée pour définir l'apparence de l'interface utilisateur.
-- Divers fichiers PNG : Images utilisées dans l'application, telles que les logos et les illustrations.
+```r
+install.packages(c(
+  "shiny", "dplyr", "tidyr", "rhdf5", "ggplot2", "lubridate",
+  "ggthemes", "dipsaus", "waiter", "DT", "bslib", "shinyBS", "shinyjs",
+  "reshape2", "stringr"
+))
+```
 
----
+> Remarque : selon votre environnement, `rhdf5` peut nécessiter une installation via Bioconductor (`BiocManager::install("rhdf5")`).
 
-### 5. Fichiers principaux
-- **`app.R`** : Le fichier principal de l'application Shiny. Il intègre l'interface utilisateur (UI) et la logique serveur, en s'appuyant sur les modules définis dans `code/code_dependencies/`.
-- **`.gitignore`** : Définit les fichiers ou dossiers à exclure du suivi par Git.
-- **`ReefWarmMonitor.Rproj`** : Fichier de projet RStudio permettant de structurer le projet dans l'environnement RStudio.
+### Lancer l'application
 
----
+1. Ouvrir le projet dans RStudio (`ReefWarmMonitor.Rproj`).
+2. Ouvrir `app.R`.
+3. Cliquer sur **Run App** (ou exécuter `shiny::runApp()`).
 
-## Comment exécuter l'application en local ?
+## Notes sur les données
 
-1. **Prérequis** :
-   - Installez [R](https://cran.r-project.org/) et [RStudio](https://www.rstudio.com/).
-   - Assurez-vous que les bibliothèques nécessaires sont installées. Vous pouvez utiliser le fichier de dépendances suivant pour les installer :
-
-     ```r
-     install.packages(c("shiny", "dplyr", "tidyr", "rhdf5", "ggplot2", "lubridate", 
-                        "ggthemes", "dipsaus", "waiter", "DT", "bslib", "shinyBS", "shinyjs"))
-     ```
-
-2. **Lancer l'application** :
-   - Ouvrez le fichier `app.R` dans RStudio.
-   - Cliquez sur **"Run App"** pour lancer l'application.
-
----
-
-## Fonctionnalités principales
-
-- **Visualisation interactive** :
-  - Graphiques générés dynamiquement à partir des données importées.
-  - Analyse temporelle et calcul d'auto-corrélation.
-
-- **Nettoyage de données** :
-  - Des outils intégrés permettent de formater et nettoyer des fichiers bruts.
-
-- **Interface personnalisée** :
-  - Un design optimisé grâce à des thèmes personnalisés (`bslib`) et des outils comme `waiter` pour fluidifier l'expérience utilisateur.
-
----
+- La base principale est stockée dans `data/data_station.h5`.
+- Les imports validés sont ajoutés à cette base et journalisés dans `data/historic.csv`.
+- L'application propose un contrôle des valeurs avant import (température et profondeur).
 
 ## Contributeurs
-Développé par Sébastien Lhoumeau avec le soutien de Vyctoria Marillac.
 
----
-
-## Copyright
-Accessibilité des données
+Développé par Sébastien Lhoumeau, avec le soutien de Vyctoria Marillac.
