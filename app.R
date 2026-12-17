@@ -46,10 +46,20 @@ source("code/code_dependencies/06-Data_addition_tracking.R")
 
 
 # Define UI for application
+app_version <- "2.5"
+
 ui <- fluidPage(
   theme = custom_theme,
-  waiterPreloader(),
   useWaiter(),
+  waiterShowOnLoad(
+    html = tagList(
+      tags$img(src = "logo-V2.png", height = "120", style = "margin-bottom:20px;"),
+      tags$h2("Mayotte ReefTemp Monitor", style = "color:#0A0A0A; margin-bottom:8px;"),
+      tags$p(paste("Version", app_version), style = "color:#444444; font-size:18px; margin-bottom:20px;"),
+      spin_three_bounce()
+    ),
+    color = "#FFFFFF"
+  ),
   useShinyjs(),
   
   navbarPage(
@@ -271,7 +281,10 @@ ui <- fluidPage(
 )
 
 # Define server logic required to draw a histogram
-server <- function(input, output) {
+server <- function(input, output, session) {
+  session$onFlushed(function() {
+    shinyjs::delay(5000, waiter::waiter_hide())
+  }, once = TRUE)
   
   ### Historic data addition
   output$historic = renderTable({
