@@ -502,13 +502,18 @@ server <- function(input, output, session) {
   
   observe({
     req(input$file1)
-    try(input_file$data <- read.csv(
-      input$file1$datapath,
-      header = input$header,
-      sep = input$sep,
-      dec = input$decimal
-      #na.strings = ""
-    ) %>% na.omit())
+    try({
+      raw_data = read.csv(
+        input$file1$datapath,
+        header = input$header,
+        sep = input$sep,
+        dec = input$decimal,
+        na.strings = ""
+      )
+      
+      # Remove the logger metadata footer and blank rows before the data is used
+      input_file$data = tail_cleaning(raw_data, "#", time_column = names(raw_data)[1])
+    })
   })
   
   #Preview data

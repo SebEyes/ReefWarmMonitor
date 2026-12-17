@@ -2,8 +2,8 @@
 require(stringr)
 require(dplyr)
 
-tail_cleaning = function(dataframe, character) {
-  dataframe = dataframe[str_detect(dataframe$Time, pattern = character, negate = T), ]
+tail_cleaning = function(dataframe, character, time_column = "Time") {
+  dataframe = dataframe[str_detect(dataframe[[time_column]], pattern = character, negate = T), ]
   dataframe = dataframe[rowSums(is.na(dataframe)) != ncol(dataframe), ]
   #dataframe[, !sapply(dataframe, function(col) all(is.na(col)))]
   return(dataframe)
